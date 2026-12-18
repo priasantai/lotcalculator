@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOX Lot Calculator — Exness</title>
+<style>
+:root{color-scheme:dark;--bg:#090d16;--panel:#111827;--panel2:#172235;--line:#26364e;--txt:#edf3ff;--muted:#91a2bb;--accent:#63e6be;--blue:#7aa7ff;--warn:#ffd166;--red:#ff7b88}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#14233b 0,#090d16 55%);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--txt);padding:24px}
+main{max-width:960px;margin:auto}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.brand{font-weight:900;letter-spacing:2px;font-size:22px}.brand span{color:var(--accent)}.tag{border:1px solid #286b60;color:var(--accent);padding:5px 10px;border-radius:99px;font-size:11px;letter-spacing:1px}
+h1{font-size:clamp(25px,4vw,36px);margin:4px 0}.sub{color:var(--muted);margin:0 0 22px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:linear-gradient(145deg,#141f31,#0f1725);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 12px 35px #0004}.wide{grid-column:1/-1}.section{font-size:12px;color:var(--accent);font-weight:800;letter-spacing:1.3px;margin:0 0 14px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.field input,.field select{width:100%;background:#0a1220;color:var(--txt);border:1px solid #30425c;border-radius:10px;padding:12px;font:inherit;outline:none}.field input:focus,.field select:focus{border-color:var(--accent)}
+.switchrow{display:flex;gap:8px;flex-wrap:wrap}.choice{flex:1;min-width:90px}.choice input{display:none}.choice span{display:block;text-align:center;border:1px solid #30425c;background:#0a1220;padding:11px;border-radius:10px;cursor:pointer}.choice input:checked+span{border-color:var(--accent);background:#12352f;color:var(--accent);font-weight:800}
+.result{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{background:#0a1422;border:1px solid #253850;border-radius:13px;padding:14px}.metric small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px}.metric strong{display:block;font-size:clamp(19px,3vw,27px);margin-top:4px;overflow-wrap:anywhere}.lot{color:var(--accent)}.risk{color:var(--warn)}.notice{border-left:3px solid var(--warn);padding:10px 12px;background:#30281555;color:#e8d9ad;border-radius:7px;font-size:12px;margin-top:14px}.error{border-left-color:var(--red);background:#351c2555;color:#ffc0c6}.muted{color:var(--muted);font-size:12px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}button{background:var(--accent);color:#06231d;border:0;border-radius:10px;padding:11px 16px;font-weight:800;cursor:pointer}button.secondary{background:#24344b;color:var(--txt);border:1px solid #3a4c66}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer;color:var(--blue);font-weight:700}.footer{color:#71839c;font-size:11px;text-align:center;margin:20px 0}
+@media(max-width:650px){body{padding:14px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.result{grid-template-columns:1fr 1fr}.metric:last-child{grid-column:1/-1}.fields{grid-template-columns:1fr 1fr}}
+</style></head>
+<body><main>
+<div class="head"><div class="brand">NOX <span>TOOLS</span></div><div class="tag">EXNESS LOT CALCULATOR</div></div>
+<h1>Position Size Calculator</h1><p class="sub">Hitung volume berdasarkan batas risiko dan jarak Stop Loss. Bekerja offline di browser.</p>
+<div class="grid">
+<section class="card">
+<p class="section">01 / ACCOUNT SETTINGS</p>
+<div class="field"><label>Jenis akun Exness</label><div class="switchrow">
+<label class="choice"><input type="radio" name="acct" value="Standard" checked><span>Standard</span></label>
+<label class="choice"><input type="radio" name="acct" value="Standard Cent"><span>Cent</span></label>
+<label class="choice"><input type="radio" name="acct" value="Pro"><span>Pro</span></label></div></div>
+<div class="fields" style="margin-top:13px">
+<div class="field"><label>Balance akun (angka sesuai MT5)</label><input id="balance" type="number" min="0" step="any" value="500"></div>
+<div class="field"><label>Mata uang akun</label><select id="currency"><option>USD</option><option>USC</option></select></div>
+<div class="field"><label>Risk (%)</label><input id="riskPct" type="number" min="0.01" max="100" step="0.01" value="5"></div>
+<div class="field"><label>Side</label><select id="side"><option value="SELL">SELL</option><option value="BUY">BUY</option></select></div>
+</div>
+<p class="muted" id="acctNote">Standard: estimasi balance dalam USD.</p>
+</section>
+<section class="card">
+<p class="section">02 / TRADE SETUP</p>
+<div class="fields">
+<div class="field"><label>Instrumen</label><select id="symbol">
+<option value="XAUUSD">XAUUSD</option><option value="BTCUSD">BTCUSD</option><option value="US30">US30</option><option value="US500">US500</option><option value="USTECH">USTECH</option><option value="USOIL">USOIL</option></select></div>
+<div class="field"><label>Harga entry</label><input id="entry" type="number" step="any" value="10100"></div>
+<div class="field"><label>Harga Stop Loss</label><input id="sl" type="number" step="any" value="10200"></div>
+<div class="field"><label>Harga saat ini (opsional)</label><input id="current" type="number" step="any" placeholder="Untuk cek jarak saja"></div>
+</div>
+<div class="notice" id="symbolNote">Periksa nama simbol persis di Market Watch MT5. Suffix dapat berbeda.</div>
+</section>
+<section class="card wide">
+<p class="section">03 / CALCULATION RESULT</p>
+<div class="result">
+<div class="metric"><small>Target risiko</small><strong class="risk" id="riskMoney">$25.00</strong></div>
+<div class="metric"><small>Jarak Entry → SL</small><strong id="distance">100.00</strong></div>
+<div class="metric"><small>Estimasi volume (lot)</small><strong class="lot" id="lots">—</strong></div>
+<div class="metric"><small>Estimasi loss di SL</small><strong id="loss">—</strong></div>
+<div class="metric"><small>Risiko aktual</small><strong id="actualPct">—</strong></div>
+<div class="metric"><small>Nilai kontrak / lot</small><strong id="contract">100</strong></div>
+</div>
+<div id="status" class="notice">Masukkan entry dan SL yang valid.</div>
+<div class="actions"><button id="copy">Salin hasil</button><button class="secondary" id="reset">Reset contoh</button></div>
+</section>
+<section class="card wide">
+<p class="section">04 / BROKER SPECIFICATION</p>
+<p class="muted">Nilai awal di bawah adalah parameter referensi untuk kalkulasi, bukan jaminan spesifikasi setiap simbol pada semua server/jenis akun Exness. Verifikasi di MT5: Market Watch → klik kanan simbol → Specification. Isi sesuai akunmu.</p>
+<div class="fields">
+<div class="field"><label>Contract size (unit per 1 lot)</label><input id="contractSize" type="number" min="0.00000001" step="any" value="100"></div>
+<div class="field"><label>Volume minimum (lot)</label><input id="minLot" type="number" min="0" step="any" value="0.01"></div>
+<div class="field"><label>Volume step (lot)</label><input id="lotStep" type="number" min="0.00000001" step="any" value="0.01"></div>
+<div class="field"><label>Volume maksimum (lot)</label><input id="maxLot" type="number" min="0" step="any" value="200"></div>
+</div>
+<details><summary>Referensi parameter awal per instrumen</summary>
+<p class="muted">Data rujukan Exness: XAUUSD 100 troy oz; BTCUSD 1 BTC (BTCUSDc Cent 0.01 BTC); US30/US500/USTEC 1 kontrak; USOIL 1,000 BBL. Minimum volume berbeda per instrumen. Volume step dan maksimum tetap perlu dicocokkan dengan spesifikasi simbol aktual di MT5.</p>
+</details>
+</section>
+</div>
+<p class="footer">NOX TOOLS · Kalkulator estimasi posisi · Selalu verifikasi spesifikasi simbol, komisi, spread, swap, dan mata uang akun.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const specs={
+ XAUUSD:{contract:100,min:.01,step:.01,max:200,note:"XAUUSD: parameter awal 100 oz per lot. Pastikan spesifikasi XAUUSD pada akun terpilih."},
+ BTCUSD:{contract:1,min:.01,step:.01,max:20,note:"BTCUSD: parameter awal 1 BTC per lot untuk akun Standard/Pro. Cent/suffix dapat berbeda; verifikasi."},
+ US30:{contract:1,min:.05,step:.01,max:500,note:"US30: contract size 1; pip size 1; minimum 0.05 lot menurut Exness. Simbol Cent hanya pada MT5/Exness platform; cek Market Watch."},
+ US500:{contract:1,min:.14,step:.01,max:1000,note:"US500: contract size 1; pip size 0.1; minimum 0.14 lot menurut Exness. Ketersediaan Standard Cent bergantung platform; cek Market Watch."},
+ USTECH:{contract:1,min:.05,step:.01,max:500,note:"USTEC: contract size 1; pip size 0.1; minimum 0.05 lot menurut Exness. Cent hanya MT5/Exness platform; cek Market Watch."},
+ USOIL:{contract:1000,min:.01,step:.01,max:100,note:"USOIL: contract size 1,000 BBL; pip size 0.01; minimum 0.01 lot. Exness mencatat USOIL tersedia pada Standard Cent di MT5/Exness; verifikasi platform."}
+};
+function account(){return document.querySelector('input[name="acct"]:checked').value}
+function fmt(n,d=2){return Number.isFinite(n)?n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—'}
+function loadSpec(){let s={...specs[$('symbol').value]};if(account()==='Standard Cent' && $('symbol').value==='BTCUSD'){s.contract=.01;$('symbolNote').textContent='BTCUSDc Standard Cent: contract size 0.01 BTC per lot; simbol BTCUSDc khusus MT5 Standard Cent. Minimum 0.01 lot.';}else $('symbolNote').textContent=s.note;$('contractSize').value=s.contract;$('minLot').value=s.min;$('lotStep').value=s.step;$('maxLot').value=s.max;recalc()}
+function recalc(){
+ const bal=+$('balance').value,r=+$('riskPct').value,e=+$('entry').value,sl=+$('sl').value;
+ const contract=+$('contractSize').value,min=+$('minLot').value,step=+$('lotStep').value,max=+$('maxLot').value;
+ const acct=account(),cur=$('currency').value,sym=$('symbol').value;
+ const cent=acct==='Standard Cent';
+ $('currency').value=cent?'USC':'USD';
+ $('acctNote').textContent=cent?'Standard Cent: saldo MT5 umumnya dalam USC. Contoh 50,000 USC ≈ $500; risiko dihitung dalam USC lalu dikonversi untuk estimasi.':'Standard/Pro: kalkulator mengasumsikan mata uang akun USD. Jika akun bukan USD, hasil nominal perlu konversi.';
+ const riskNative=bal*r/100, riskUSD=cent?riskNative/100:riskNative;
+ $('riskMoney').textContent=cent?fmt(riskNative,0)+' USC ('+fmt(riskUSD)+' USD)': '$'+fmt(riskUSD);
+ const dist=Math.abs(e-sl);$('distance').textContent=fmt(dist,5).replace(/0+$/,'').replace(/\.$/,'');
+ $('contract').textContent=fmt(contract, contract<1?4:2);
+ const valid=bal>0&&r>0&&r<=100&&e>0&&sl>0&&e!==sl&&contract>0&&min>0&&step>0&&max>=min;
+ if(!valid){$('lots').textContent='—';$('loss').textContent='—';$('actualPct').textContent='—';$('status').className='notice error';$('status').textContent='Periksa balance, risk, entry, SL, contract size, minimum lot dan volume step.';return}
+ // Generic CFD approximation: P/L in quote currency = price move × contract size × lots.
+ // This assumes quote currency equals account currency (USD); cent account uses USC display scaling.
+ const raw=riskUSD/(dist*contract);
+ const lots=Math.floor((raw+1e-10)/step)*step;
+ const rounded=Number(lots.toFixed(8));
+ const loss=dist*contract*rounded;
+ const actual=riskUSD?loss/riskUSD*r:0;
+ $('lots').textContent=fmt(rounded,8).replace(/0+$/,'').replace(/\.$/,'');
+ $('loss').textContent=cent?fmt(loss*100,0)+' USC / $'+fmt(loss):'$'+fmt(loss);
+ $('actualPct').textContent=fmt(bal?((cent?loss*100:loss)/bal*100):0,2)+'%';
+ let msg='Perkiraan berdasarkan contract size × perubahan harga × lot. Belum termasuk spread, komisi, swap, slippage, atau konversi mata uang.';
+ let cls='notice';
+ if(rounded<min){msg='Risiko target terlalu kecil untuk volume minimum. Lot minimum '+min+' akan berisiko sekitar '+(cent?fmt(dist*contract*min*100,0)+' USC':'$'+fmt(dist*contract*min))+'. Jangan entry jika batas risiko terlampaui.';cls+=' error'}
+ else if(rounded>max){msg='Volume hasil melebihi maksimum broker. Hasil dibatasi oleh maksimum '+max+' lot; pecah order bukan solusi untuk batas risiko. Periksa input.';cls+=' error'}
+ else if(lots===0){msg='Lot hasil pembulatan ke bawah menjadi 0. Naikkan risiko hanya jika memang sesuai rencana, atau gunakan SL lebih dekat.';cls+=' error'}
+ $('status').className=cls;$('status').textContent=msg;
+}
+['balance','riskPct','side','entry','sl','current','contractSize','minLot','lotStep','maxLot','currency'].forEach(id=>$(id).addEventListener('input',recalc));
+$('symbol').addEventListener('change',loadSpec);
+document.querySelectorAll('input[name="acct"]').forEach(x=>x.addEventListener('change',()=>{if(account()==='Standard Cent')$('currency').value='USC';else $('currency').value='USD';loadSpec()}));
+$('copy').onclick=()=>{let t=`NOX LOT CALCULATOR\nAccount: ${account()}\nPair: ${$('symbol').value}\nSide: ${$('side').value}\nBalance: ${$('balance').value} ${$('currency').value}\nRisk: ${$('riskPct').value}%\nEntry: ${$('entry').value}\nSL: ${$('sl').value}\nLot: ${$('lots').textContent}\nEstimated loss: ${$('loss').textContent}\nActual risk: ${$('actualPct').textContent}\nContract size: ${$('contractSize').value}`;navigator.clipboard?.writeText(t).then(()=>alert('Hasil disalin.')).catch(()=>alert(t));};
+$('reset').onclick=()=>{$('balance').value=500;$('riskPct').value=5;$('entry').value=10100;$('sl').value=10200;$('side').value='SELL';$('symbol').value='XAUUSD';document.querySelector('input[name="acct"][value="Standard"]').checked=true;$('currency').value='USD';loadSpec()};
+loadSpec();
+</script></body></html>
